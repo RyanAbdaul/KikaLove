@@ -905,7 +905,12 @@ function showSongLine() {
   const target = songLine % 2 === 0 ? left : right;
   const other = target === left ? right : left;
   other.classList.remove('on');
-  target.querySelector('.text').textContent = songMeaning[songLine % songMeaning.length];
+  // each line shows only once; after the last one, everything fades away
+  if (songLine >= songMeaning.length) {
+    clearInterval(songTimer);
+    return;
+  }
+  target.querySelector('.text').textContent = songMeaning[songLine];
   setTimeout(() => target.classList.add('on'), 700);
   songLine++;
 }
@@ -945,6 +950,21 @@ const answers = [
   "Ugh... fine... no",
   "Error 404: No not found",
   "You can't catch me",
+  "My horoscope says wait",
+  "I need to pray istikhara first",
+  "Let me finish my series first",
+  "My phone is at 2%",
+  "I'm on a diet from dates",
+  "The stars aren't aligned yet",
+  "I'll think about it after I eat",
+  "Ask me after exams",
+  "My bestie said play hard to get",
+  "Loading answer... 1%",
+  "Not until you buy me ice cream",
+  "Wrong button, try the yellow one",
+  "This button is on strike",
+  "Too fast? I'll slow down... nope",
+  "You're almost there... just kidding",
   "Okay this is getting tiring"
 ];
 
