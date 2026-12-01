@@ -442,6 +442,37 @@
   }
   #letter-card.off { display: none; }
 
+  /* phone blocker: asks her to open it on the laptop */
+  #phone-block {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--cream);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  #phone-block.on { display: flex; }
+  #phone-block .card {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: rotate(-1deg);
+    width: min(420px, 100%);
+    padding: 40px 24px 30px;
+  }
+  #phone-block .url {
+    display: inline-block;
+    margin-top: 6px;
+    background: var(--yellow-soft);
+    border: 2px dashed var(--navy);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 18px;
+    word-break: break-all;
+  }
+
   /* secret skip button: a tiny faint star in the bottom-left corner */
   #skip {
     position: fixed;
@@ -468,6 +499,22 @@
 <div class="sparkle s2"><svg class="twinkle" width="26" height="26" viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" fill="#f6c945"/></svg></div>
 <div class="sparkle s3"><svg class="twinkle" width="22" height="22" viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" fill="#f6c945"/></svg></div>
 <div class="sparkle s4"><svg class="twinkle" width="30" height="30" viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" fill="#f6c945"/></svg></div>
+
+<div id="phone-block">
+  <div class="card">
+    <div class="window-dots"><span></span><span></span><span></span></div>
+    <svg width="80" height="60" viewBox="0 0 80 60" aria-hidden="true" style="display:block;margin:0 auto 6px">
+      <rect x="12" y="6" width="56" height="36" rx="5" fill="#d9eafb" stroke="#14285a" stroke-width="3"/>
+      <path d="M4 48 H76 L70 54 H10 Z" fill="#f6c945" stroke="#14285a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M40 30 C33 25 31 21 31 18 C31 15.5 33 14 35 14 C37 14 38.5 15.3 40 17 C41.5 15.3 43 14 45 14 C47 14 49 15.5 49 18 C49 21 47 25 40 30Z" fill="#f6c945" stroke="#14285a" stroke-width="2"/>
+    </svg>
+    <div class="title">Wait, Kika!</div>
+    <svg class="underline" viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M4 8 Q80 2 150 6 T296 5" stroke="#f6c945" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+    <p class="sub" style="margin-bottom:10px">Please open this on your laptop, not your phone.</p>
+    <p class="sub" style="margin-bottom:14px">You'll need your phone for something later.</p>
+    <span class="url">ryanabdaul.github.io/KikaLove</span>
+  </div>
+</div>
 
 <button id="skip" aria-label="skip"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" fill="#14285a"/></svg></button>
 
@@ -787,6 +834,12 @@ document.getElementById('prev').addEventListener('click', () => showPhoto(photoI
 document.getElementById('nextp').addEventListener('click', () => showPhoto(photoIndex + 1));
 
 go(0);
+
+// on a phone or tablet, ask her to open it on the laptop instead
+const ua = navigator.userAgent;
+const onPhone = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(ua) ||
+  (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);   // iPads that pretend to be Macs
+if (onPhone) document.getElementById('phone-block').classList.add('on');
 </script>
 
 <script>
