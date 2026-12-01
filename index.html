@@ -473,6 +473,54 @@
     word-break: break-all;
   }
 
+  /* song meaning lines that switch between the left and right sides */
+  .song-side {
+    position: fixed;
+    top: 50%;
+    width: calc((100vw - 600px) / 2 - 50px);
+    max-width: 260px;
+    transform: translateY(-50%) rotate(-2deg);
+    text-align: center;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+    pointer-events: none;
+  }
+  .song-side.left { left: 30px; }
+  .song-side.right { right: 30px; transform: translateY(-50%) rotate(2deg); }
+  .song-side.on { opacity: 1; }
+  .song-side .note {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 6px;
+  }
+  .song-side .text {
+    font-family: 'Gochi Hand', cursive;
+    font-size: 24px;
+    line-height: 1.2;
+    background: var(--yellow-soft);
+    border: 2px solid var(--navy);
+    border-radius: 16px 20px 14px 22px;
+    box-shadow: 3px 4px 0 var(--navy);
+    padding: 12px 14px;
+  }
+  /* not enough room beside the window: show it under the window instead */
+  @media (max-width: 1100px) {
+    .song-side, .song-side.left, .song-side.right {
+      top: auto;
+      bottom: 14px;
+      left: 50%;
+      right: auto;
+      width: min(420px, 90vw);
+      max-width: none;
+      transform: translateX(-50%);
+    }
+    .song-side .text { font-size: 19px; padding: 8px 12px; }
+  }
+
   /* secret skip button: a tiny faint star in the bottom-left corner */
   #skip {
     position: fixed;
@@ -516,9 +564,12 @@
   </div>
 </div>
 
+<div class="song-side left" id="song-left"><span class="note">&#9835; the song</span><div class="text"></div></div>
+<div class="song-side right" id="song-right"><span class="note">&#9835; the song</span><div class="text"></div></div>
+
 <button id="skip" aria-label="skip"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" fill="#14285a"/></svg></button>
 
-<audio id="bgm" src="song.mp3" loop></audio>
+<audio id="bgm" src="songtemro.mp3" loop></audio>
 
 <div class="card" id="letter-card">
   <div class="window-dots"><span></span><span></span><span></span></div>
@@ -834,6 +885,35 @@ document.getElementById('prev').addEventListener('click', () => showPhoto(photoI
 document.getElementById('nextp').addEventListener('click', () => showPhoto(photoIndex + 1));
 
 go(0);
+
+// ---------- what the song is about (switches sides while it plays) ----------
+const songMeaning = [
+  "\"Timro Pratiksa\" means \"waiting for you\"",
+  "It's about loving someone who isn't here right now",
+  "Counting the days until they come back",
+  "The nights feel longer when they're gone",
+  "Missing them doesn't fade with time",
+  "The heart still chooses the same person",
+  "And it keeps waiting, as long as it takes"
+];
+const SONG_LINE_SECONDS = 9;
+let songLine = 0;
+let songTimer = null;
+function showSongLine() {
+  const left = document.getElementById('song-left');
+  const right = document.getElementById('song-right');
+  const target = songLine % 2 === 0 ? left : right;
+  const other = target === left ? right : left;
+  other.classList.remove('on');
+  target.querySelector('.text').textContent = songMeaning[songLine % songMeaning.length];
+  setTimeout(() => target.classList.add('on'), 700);
+  songLine++;
+}
+bgm.addEventListener('play', () => {
+  if (songTimer) return;
+  showSongLine();
+  songTimer = setInterval(showSongLine, SONG_LINE_SECONDS * 1000);
+});
 
 // on a phone or tablet, ask her to open it on the laptop instead
 const ua = navigator.userAgent;
