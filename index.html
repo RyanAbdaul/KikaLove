@@ -661,7 +661,26 @@ html.push(`
     <div class="title">And I need you too</div>
     ${UNDERLINE}
     <div class="lines">${growTogether.map(l => `<p>${l}</p>`).join('')}</div>
-    <div class="nav"><button class="back" data-back>back</button><button class="btn wait" data-ready>what question?</button></div>
+    <div class="nav"><button class="back" data-back>back</button><button class="btn wait" data-next>what question?</button></div>
+  </div>`);
+
+html.push(`
+  <div class="step" data-kind="lines">
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style="display:block;margin:0 auto 4px">
+      <rect x="10" y="18" width="44" height="32" rx="7" fill="#fdf1c9" stroke="#14285a" stroke-width="3"/>
+      <path d="M24 18 L27 12 H37 L40 18" fill="#fdf1c9" stroke="#14285a" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="32" cy="34" r="9" fill="#d9eafb" stroke="#14285a" stroke-width="3"/>
+      <circle cx="47" cy="25" r="3" fill="#f6c945" stroke="#14285a" stroke-width="2"/>
+    </svg>
+    <div class="title">Wait! Before I ask...</div>
+    ${UNDERLINE}
+    <div class="lines">
+      <p>Grab your phone and open the camera.</p>
+      <p>Start recording this screen.</p>
+      <p>I want to see your answer <mark>exactly as it happens</mark>.</p>
+      <p>Then send me the video.</p>
+    </div>
+    <div class="nav"><button class="back" data-back>back</button><button class="btn wait" data-ready>I'm recording</button></div>
   </div>`);
 
 stepsEl.innerHTML = html.join('');
@@ -696,7 +715,7 @@ function go(i) {
   const progress = current / (steps.length - 1);
   mendFill.setAttribute('y', 32 - 32 * progress);
   mendFill.setAttribute('height', 32 * progress);
-  mend.classList.toggle('healed', current >= steps.length - 2);
+  mend.classList.toggle('healed', current >= steps.length - 3);
 
   if (step.querySelector('.lines p, .promises li')) revealItems(step);
   if (step.dataset.kind === 'photos') showPhoto(photoIndex);
