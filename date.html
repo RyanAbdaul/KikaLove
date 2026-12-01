@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tiny question for Kika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fbf8f1;
+    --navy: #14285a;
+    --yellow: #f6c945;
+    --yellow-soft: #fdf1c9;
+    --blue-soft: #d9eafb;
+    --green: #2f5d4c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--cream);
+    color: var(--navy);
+    font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+    overflow: hidden;
+  }
+
+  /* corner labels, like the idiom card */
+  .corner-label {
+    position: fixed;
+    top: 22px;
+    left: 28px;
+    font-family: 'Gochi Hand', cursive;
+    font-size: 20px;
+    line-height: 1.1;
+    transform: rotate(-6deg);
+  }
+  .corner-label small { display: block; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; }
+  .tag {
+    position: fixed;
+    top: 22px;
+    right: 28px;
+    background: var(--navy);
+    color: #fff;
+    font-family: 'Gochi Hand', cursive;
+    font-size: 24px;
+    padding: 8px 22px;
+    border-radius: 14px 20px 12px 22px;
+    transform: rotate(2deg);
+  }
+
+  /* soft blue cloud behind the card */
+  .cloud {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    width: min(760px, 94vw);
+    height: min(520px, 76vh);
+    transform: translate(-50%, -50%) rotate(-1.5deg);
+    background: var(--blue-soft);
+    border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%;
+    z-index: 0;
+  }
+
+  .card {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(560px, 88vw);
+    background: #fff;
+    border: 3px solid var(--navy);
+    border-radius: 26px 30px 24px 32px;
+    box-shadow: 6px 8px 0 var(--navy);
+    padding: 34px 30px 40px;
+    max-height: 92vh;
+    overflow-y: auto;
+    text-align: center;
+    z-index: 1;
+  }
+  .card .window-dots {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    display: flex;
+    gap: 7px;
+  }
+  .window-dots span {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid var(--navy);
+  }
+  .window-dots span:nth-child(1) { background: var(--yellow); }
+  .window-dots span:nth-child(2) { background: var(--blue-soft); }
+  .window-dots span:nth-child(3) { background: var(--green); }
+
+  .question {
+    font-family: 'Gochi Hand', cursive;
+    font-size: clamp(34px, 6vw, 52px);
+    line-height: 1.08;
+    margin: 18px 0 6px;
+  }
+  .underline {
+    display: block;
+    width: 70%;
+    height: 12px;
+    margin: 0 auto 10px;
+  }
+  .sub {
+    font-size: 20px;
+    margin: 0 0 30px;
+    opacity: 0.85;
+  }
+
+  .actions {
+    display: flex;
+    gap: 22px;
+    justify-content: center;
+    align-items: center;
+    min-height: 90px;
+  }
+  button {
+    font-family: 'Gochi Hand', cursive;
+    color: var(--navy);
+    border: 3px solid var(--navy);
+    cursor: pointer;
+  }
+  #yes {
+    font-size: 40px;
+    padding: 14px 54px;
+    background: var(--yellow);
+    border-radius: 22px 26px 20px 28px;
+    box-shadow: 4px 5px 0 var(--navy);
+    transition: transform 0.25s ease, box-shadow 0.15s ease;
+  }
+  #yes:hover { box-shadow: 6px 7px 0 var(--navy); }
+  #yes:active { box-shadow: 2px 2px 0 var(--navy); }
+
+  #maybe {
+    font-size: 20px;
+    padding: 10px 18px;
+    background: var(--yellow-soft);
+    border-radius: 16px 12px 18px 14px;
+    white-space: nowrap;
+    z-index: 5;
+    animation: wobble 2.8s ease-in-out infinite;
+  }
+  #maybe.loose {
+    position: fixed;
+    transition: left 0.35s cubic-bezier(.34,1.56,.64,1), top 0.35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes wobble {
+    0%, 100% { transform: rotate(-3deg) translateY(0); }
+    50% { transform: rotate(3deg) translateY(-6px); }
+  }
+
+  /* steps inside the window */
+  .step { display: none; }
+  .step.show { display: block; animation: pop 0.45s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .question.small { font-size: clamp(30px, 5vw, 42px); }
+  .sub.tight { margin-bottom: 18px; }
+
+  .days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .day, .slot {
+    font-family: 'Patrick Hand', cursive;
+    background: #fff;
+    border-radius: 14px 18px 12px 16px;
+    transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .day {
+    font-size: 19px;
+    padding: 8px 16px;
+    box-shadow: 3px 3px 0 var(--navy);
+  }
+  .day:hover, .slot:hover { background: var(--yellow-soft); }
+  .day.selected, .slot.selected {
+    background: var(--yellow);
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--navy);
+  }
+  .slots {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    min-height: 60px;
+    margin-bottom: 22px;
+  }
+  .slots .hint { font-size: 18px; opacity: 0.6; padding-top: 14px; }
+  .slot {
+    width: min(320px, 100%);
+    padding: 10px 16px;
+    background: var(--blue-soft);
+    box-shadow: 3px 3px 0 var(--navy);
+    font-size: 22px;
+    line-height: 1.1;
+  }
+  .slot small { display: block; font-size: 15px; opacity: 0.75; }
+  .book {
+    font-size: 30px;
+    padding: 10px 42px;
+    background: var(--yellow);
+    border-radius: 20px 24px 18px 26px;
+    box-shadow: 4px 5px 0 var(--navy);
+  }
+  .book:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .ticket {
+    background: var(--yellow-soft);
+    border: 3px dashed var(--navy);
+    border-radius: 18px;
+    padding: 18px 16px;
+    margin: 8px auto 18px;
+    max-width: 380px;
+    transform: rotate(-1.5deg);
+  }
+  .ticket-day { font-family: 'Gochi Hand', cursive; font-size: 30px; }
+  .ticket-time { font-size: 26px; }
+  .ticket-cairo { font-size: 16px; opacity: 0.75; margin-top: 4px; }
+  .link {
+    background: none;
+    border: none;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 17px;
+    text-decoration: underline;
+    opacity: 0.7;
+  }
+
+  .counter {
+    position: fixed;
+    bottom: 22px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 18px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .counter.show { opacity: 0.75; }
+
+  .sparkle { position: fixed; z-index: 0; pointer-events: none; }
+  .sparkle svg { display: block; }
+  .s1 { top: 18%; left: 14%; }
+  .s2 { top: 24%; right: 15%; }
+  .s3 { bottom: 18%; left: 20%; }
+  .s4 { bottom: 22%; right: 12%; }
+  .twinkle { animation: twinkle 2.2s ease-in-out infinite; transform-origin: center; }
+  .s2 .twinkle { animation-delay: 0.5s; }
+  .s3 .twinkle { animation-delay: 1s; }
+  .s4 .twinkle { animation-delay: 1.5s; }
+  @keyframes twinkle {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.7); opacity: 0.6; }
+  }
+</style>
+</head>
+<body>
+
+<div class="corner-label"><small>a very serious question</small>for Kika ♡</div>
+<div class="tag">Date Time!</div>
+
+<div class="cloud"></div>
+
+<div class="sparkle s1"><svg class="twinkle" width="34" height="34" viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" fill="#f6c945"/></svg></div>
+<div class="sparkle s2"><svg class="twinkle" width="26" height="26" viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" fill="#f6c945"/></svg></div>
+<div class="sparkle s3"><svg class="twinkle" width="22" height="22" viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" fill="#f6c945"/></svg></div>
+<div class="sparkle s4"><svg class="twinkle" width="30" height="30" viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" fill="#f6c945"/></svg></div>
+
+<div class="card">
+  <div class="window-dots"><span></span><span></span><span></span></div>
+
+  <div class="step show" id="step-ask">
+    <div class="question">Will you go out with me<br>on a date?</div>
+    <svg class="underline" viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M4 8 Q80 2 150 6 T296 5" stroke="#f6c945" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+    <p class="sub">Choose wisely... (there is only one right answer)</p>
+    <div class="actions">
+      <button id="yes">Yes!</button>
+      <button id="maybe">Hmmmmm, let me think</button>
+    </div>
+  </div>
+
+  <div class="step" id="step-book">
+    <div class="question small">Yaaay! Now pick a time</div>
+    <svg class="underline" viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M4 8 Q80 2 150 6 T296 5" stroke="#f6c945" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+    <p class="sub tight">2 hours, just you and me. Times are in Indonesia time.</p>
+    <div class="days" id="days"></div>
+    <div class="slots" id="slots"></div>
+    <button class="book" id="book" disabled>Book it!</button>
+  </div>
+
+  <div class="step" id="step-done">
+    <div class="question small">It's a date!</div>
+    <svg class="underline" viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M4 8 Q80 2 150 6 T296 5" stroke="#f6c945" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+    <div class="ticket">
+      <div class="ticket-day" id="done-day"></div>
+      <div class="ticket-time" id="done-time"></div>
+      <div class="ticket-cairo" id="done-cairo"></div>
+    </div>
+    <p class="sub tight">Screenshot this and send it to me, I'll be counting the minutes</p>
+    <button class="link" id="change">change the time</button>
+  </div>
+</div>
+
+<div class="counter" id="counter"></div>
+
+<script>
+const maybe = document.getElementById('maybe');
+const yes = document.getElementById('yes');
+const counter = document.getElementById('counter');
+
+const answers = [
+  "No",
+  "Not today",
+  "Let me ask my mom",
+  "I'm busy... washing my hair",
+  "Maybe next year?",
+  "Nope",
+  "Hmm... still thinking",
+  "Catch me if you can",
+  "Ask me again later",
+  "I have a headache",
+  "Is that a trick question?",
+  "My cat said no",
+  "Ugh... fine... no",
+  "Error 404: No not found",
+  "You can't catch me",
+  "Okay this is getting tiring"
+];
+
+let dodges = 0;
+let yesScale = 1;
+
+function moveAway() {
+  const rect = maybe.getBoundingClientRect();
+
+  // detach it from the card the first time, keeping its current spot
+  // (moved to <body> because the card's transform/overflow would otherwise clip it)
+  if (!maybe.classList.contains('loose')) {
+    document.body.appendChild(maybe);
+    maybe.style.left = rect.left + 'px';
+    maybe.style.top = rect.top + 'px';
+    maybe.classList.add('loose');
+  }
+
+  maybe.textContent = answers[dodges % answers.length];
+  dodges++;
+
+  const w = maybe.offsetWidth;
+  const h = maybe.offsetHeight;
+  const margin = 20;
+  const maxX = Math.max(margin, window.innerWidth - w - margin);
+  const maxY = Math.max(margin, window.innerHeight - h - margin);
+
+  // pick a new spot far from where it was, and never on top of the Yes button
+  const y0 = yes.getBoundingClientRect();
+  const pad = 30;
+  const coversYes = (x, y) =>
+    x < y0.right + pad && x + w > y0.left - pad &&
+    y < y0.bottom + pad && y + h > y0.top - pad;
+  let x, y, tries = 0;
+  do {
+    x = margin + Math.random() * (maxX - margin);
+    y = margin + Math.random() * (maxY - margin);
+    tries++;
+  } while ((Math.hypot(x - rect.left, y - rect.top) < 180 || coversYes(x, y)) && tries < 60);
+
+  // the button is fixed; force a frame so the transition plays from the old spot
+  requestAnimationFrame(() => {
+    maybe.style.left = x + 'px';
+    maybe.style.top = y + 'px';
+  });
+
+  // the yes button grows a little bit every time
+  yesScale = Math.min(yesScale + 0.06, 1.6);
+  yes.style.transform = 'scale(' + yesScale + ')';
+
+  counter.textContent = 'escape attempts: ' + dodges + ' (just press yes already)';
+  counter.classList.add('show');
+}
+
+// if the window is resized or the phone rotates, pull it back on screen
+window.addEventListener('resize', () => {
+  if (!maybe.classList.contains('loose')) return;
+  const x = Math.min(parseFloat(maybe.style.left), window.innerWidth - maybe.offsetWidth - 20);
+  const y = Math.min(parseFloat(maybe.style.top), window.innerHeight - maybe.offsetHeight - 20);
+  maybe.style.left = Math.max(20, x) + 'px';
+  maybe.style.top = Math.max(20, y) + 'px';
+});
+
+maybe.addEventListener('mouseenter', moveAway);
+maybe.addEventListener('touchstart', (e) => { e.preventDefault(); moveAway(); }, { passive: false });
+maybe.addEventListener('click', (e) => { e.preventDefault(); moveAway(); });
+
+// ---------- booking ----------
+// Her time is Indonesia (Jakarta, WIB). Prayer times are Cairo time.
+const HER_TZ = 'Asia/Jakarta';
+const CAIRO_TZ = 'Africa/Cairo';
+const WINDOW = { start: [15, 0], end: [21, 0], tz: HER_TZ };   // 3pm–9pm Indonesia
+const PRAYERS = [
+  { start: [11, 30], end: [12, 15], tz: CAIRO_TZ },            // Zuhr
+  { start: [14, 30], end: [15, 0],  tz: CAIRO_TZ }             // Asr
+];
+const DURATION_MIN = 120;
+const STEP_MIN = 15;
+const DAYS_AHEAD = 14;   // shows the next two weekends
+
+// minutes that `tz` is ahead of UTC at instant `ms`
+function tzOffset(ms, tz) {
+  const p = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  }).formatToParts(new Date(ms));
+  const g = t => +p.find(x => x.type === t).value;
+  return (Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - ms) / 60000;
+}
+// a wall-clock time in `tz` -> UTC milliseconds
+function zoned(y, m, d, [h, mi], tz) {
+  const guess = Date.UTC(y, m, d, h, mi);
+  let t = guess - tzOffset(guess, tz) * 60000;
+  return guess - tzOffset(t, tz) * 60000;
+}
+const fmtTime = (ms, tz) => new Date(ms).toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
+function fmtRange(s, e, tz) {
+  const a = fmtTime(s, tz), b = fmtTime(e, tz);
+  return (a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a) + ' – ' + b;   // "5:15 – 7:15 PM"
+}
+const fmtDay = (ms, opts) => new Date(ms).toLocaleDateString('en-US', { timeZone: HER_TZ, ...opts });
+
+function slotsFor(y, m, d) {
+  const winStart = zoned(y, m, d, WINDOW.start, WINDOW.tz);
+  const winEnd = zoned(y, m, d, WINDOW.end, WINDOW.tz);
+  const blocked = PRAYERS.map(p => [zoned(y, m, d, p.start, p.tz), zoned(y, m, d, p.end, p.tz)]);
+  const out = [];
+  for (let s = winStart; s + DURATION_MIN * 60000 <= winEnd; s += STEP_MIN * 60000) {
+    const e = s + DURATION_MIN * 60000;
+    if (s < Date.now()) continue;
+    if (blocked.some(([bs, be]) => s < be && e > bs)) continue;
+    out.push([s, e]);
+  }
+  return out;
+}
+
+function upcomingWeekendDays() {
+  const days = [];
+  const now = Date.now();
+  for (let i = 0; i < DAYS_AHEAD; i++) {
+    const probe = now + i * 86400000;
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: HER_TZ, year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).formatToParts(new Date(probe));
+    const g = t => parts.find(x => x.type === t).value;
+    if (g('weekday') !== 'Sat' && g('weekday') !== 'Sun') continue;
+    const y = +g('year'), m = +g('month') - 1, d = +g('day');
+    const slots = slotsFor(y, m, d);
+    if (slots.length) days.push({ noon: zoned(y, m, d, [12, 0], HER_TZ), slots });
+  }
+  return days;
+}
+
+const steps = {
+  ask: document.getElementById('step-ask'),
+  book: document.getElementById('step-book'),
+  done: document.getElementById('step-done')
+};
+function showStep(name) {
+  Object.values(steps).forEach(s => s.classList.remove('show'));
+  steps[name].classList.add('show');
+}
+
+const daysEl = document.getElementById('days');
+const slotsEl = document.getElementById('slots');
+const bookBtn = document.getElementById('book');
+let chosen = null;
+
+function renderBooking() {
+  daysEl.innerHTML = '';
+  slotsEl.innerHTML = '<div class="hint">pick a day first</div>';
+  bookBtn.disabled = true;
+  chosen = null;
+  upcomingWeekendDays().forEach(day => {
+    const b = document.createElement('button');
+    b.className = 'day';
+    b.textContent = fmtDay(day.noon, { weekday: 'short', month: 'short', day: 'numeric' });
+    b.addEventListener('click', () => {
+      daysEl.querySelectorAll('.day').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected');
+      renderSlots(day);
+    });
+    daysEl.appendChild(b);
+  });
+}
+
+function renderSlots(day) {
+  slotsEl.innerHTML = '';
+  bookBtn.disabled = true;
+  chosen = null;
+  day.slots.forEach(([s, e]) => {
+    const b = document.createElement('button');
+    b.className = 'slot';
+    b.innerHTML = fmtRange(s, e, HER_TZ) + '<small>Cairo: ' + fmtRange(s, e, CAIRO_TZ) + '</small>';
+    b.addEventListener('click', () => {
+      slotsEl.querySelectorAll('.slot').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected');
+      chosen = { s, e };
+      bookBtn.disabled = false;
+    });
+    slotsEl.appendChild(b);
+  });
+}
+
+yes.addEventListener('click', () => {
+  maybe.style.display = 'none';
+  counter.classList.remove('show');
+  renderBooking();
+  showStep('book');
+});
+
+bookBtn.addEventListener('click', () => {
+  if (!chosen) return;
+  document.getElementById('done-day').textContent = fmtDay(chosen.s, { weekday: 'long', month: 'long', day: 'numeric' });
+  document.getElementById('done-time').textContent = fmtRange(chosen.s, chosen.e, HER_TZ) + ' (Indonesia)';
+  document.getElementById('done-cairo').textContent = fmtRange(chosen.s, chosen.e, CAIRO_TZ) + ' Cairo time';
+  showStep('done');
+});
+
+document.getElementById('change').addEventListener('click', () => {
+  renderBooking();
+  showStep('book');
+});
+</script>
+</body>
+</html>
