@@ -50,13 +50,43 @@
   }
   .word {
     position: absolute;
-    color: #ff1a3d;
+    color: #6b6b78;
+    text-shadow: 0 0 6px rgba(140,140,160,0.35);
+    transition: color 2.4s ease, text-shadow 2.4s ease;
     font-size: 12px;
     opacity: 0;
     white-space: nowrap;
     transform: translate(-50%, -50%);
     animation: fadein 1.2s ease forwards;
+  }
+  #heart-container.alive .word {
+    color: #ff1a3d;
     text-shadow: 0 0 8px #ff1a3d, 0 0 16px rgba(255,26,61,0.7);
+  }
+  #star-hint {
+    position: absolute;
+    bottom: 36px;
+    width: 100%;
+    text-align: center;
+    color: #ffd400;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    opacity: 0;
+    transition: opacity 2s ease;
+    text-shadow: 0 0 8px rgba(255,212,0,0.6);
+    pointer-events: none;
+  }
+  #star-hint.show { opacity: 0.85; }
+  #photo-caption {
+    position: absolute;
+    bottom: 28px;
+    width: 100%;
+    text-align: center;
+    color: #ff1a3d;
+    font-size: 17px;
+    font-style: italic;
+    text-shadow: 0 0 10px rgba(255,26,61,0.7);
+    pointer-events: none;
   }
   @keyframes fadein {
     from { opacity: 0; }
@@ -192,10 +222,11 @@
 </head>
 <body>
 <div id="stage">
-  <button id="btn">click</button>
+  <button id="btn">for you,<br>Kika</button>
   <div id="heart-container"></div>
   <div id="star-container"></div>
   <div id="message"></div>
+  <div id="star-hint">every star is a memory of us I held onto for four months... touch one</div>
   <audio id="bgm" src="song.mp3" loop></audio>
 </div>
 
@@ -203,6 +234,7 @@
   <button id="image-close">&times;</button>
   <div id="scene-container"></div>
   <img id="overlay-img" src="" alt="">
+  <div id="photo-caption"></div>
 </div>
 
 <script>
@@ -215,6 +247,19 @@ const imageOverlay = document.getElementById('image-overlay');
 const overlayImg = document.getElementById('overlay-img');
 const sceneContainer = document.getElementById('scene-container');
 const imageClose = document.getElementById('image-close');
+const starHint = document.getElementById('star-hint');
+const photoCaption = document.getElementById('photo-caption');
+
+const captions = [
+  "I looked at this one every night",
+  "I'd give anything to be back in this moment",
+  "This is what I missed the most",
+  "I replayed this day a thousand times",
+  "We were so happy here... I want that back",
+  "I never deleted a single one",
+  "This one still makes my heart ache",
+  "I want to make a hundred more of these with you"
+];
 
 imageClose.addEventListener('click', () => {
   imageOverlay.classList.remove('show');
@@ -377,6 +422,7 @@ function openStar(star, imageIndex, sceneIndex) {
     const onLeft = sceneIndex % 2 === 0;
     sceneContainer.style.order = onLeft ? '0' : '2';
     overlayImg.style.order = '1';
+    photoCaption.textContent = captions[(imageIndex - 1) % captions.length];
     imageOverlay.classList.add('show');
     setTimeout(() => zoom.remove(), 300);
   }, { once: true });
@@ -412,40 +458,40 @@ function makeStars(count) {
 }
 
 const messages = [
-  "You are the heart of my life",
-  "The life living inside my heart",
-  "The engine that keeps it beating",
-  "The reason I keep growing",
-  "The reason I keep leveling up",
-  "The reason I keep learning",
-  "The reason I'm becoming a better man",
-  "I can't survive two days without you",
-  "My chest tightens... breathing turns heavy",
-  "Even thinking becomes hard",
-  "I can't bear your tears",
-  "They fall like lava on my heart",
-  "Like boiling water",
-  "Please... please, Habibti",
+  "Four months, Kika...",
+  "Four months of reaching for my phone to text you",
+  "And remembering I couldn't",
+  "I wrote you so many messages I never sent",
+  "I looked at our photos at 3am more times than I can count",
+  "The silence was the loudest thing I've ever heard",
+  "My chest tightened... breathing turned heavy",
+  "And I finally understood what I had lost",
+  "I'm sorry, Habibti",
+  "I'm sorry for every tear I caused you",
+  "They fell like lava on my heart... and I was the reason",
+  "I'm sorry for the words I can't take back",
+  "For the times I wasn't there when you needed me",
+  "For ever making you feel you weren't enough",
+  "You were always more than enough",
+  "I'm not asking you to forget what happened",
+  "I just want you to know... I see it now",
+  "And I've been working on myself every single day since",
+  "Not just to win you back...",
+  "But because you always deserved better from me",
+  "Then your name lit up my phone again",
+  "And my heart remembered how to beat",
   "Darling... kitten... princess",
   "My shelter... my soul... my baby",
-  "My heart... my life... my little girl",
-  "Sweetie... cutie",
-  "Forgive me for breaking your heart",
-  "And please... never stop loving me",
-  "Never stop being jealous when I talk to another girl",
-  "Never stop teasing me",
-  "Never stop bothering me",
-  "Never doubt my love for you",
-  "Never cry again",
-  "I love you more than words can hold",
-  "I can't picture my life with anyone but you",
-  "So please... don't picture yours with anyone but me",
-  "You are always here... yes, right here",
-  "Inside this heart",
-  "You can't leave it... and I can't leave it either",
-  "So let's stay here... together",
-  "Let's take care of each other",
-  "And please... wait for me"
+  "You never left this heart... not for one day",
+  "You are still the heart of my life",
+  "I'm not asking for everything back at once",
+  "Just a chance to show you... slowly",
+  "One conversation at a time",
+  "One day at a time",
+  "I'll be patient... I'll be gentle... I'll be better",
+  "However long it takes",
+  "I'll wait for you",
+  "I love you, Kika... I never stopped"
 ];
 
 const holdTime = 2600;
@@ -456,8 +502,9 @@ function showNext(i) {
     setTimeout(() => {
       container.classList.add('fade-out');
       setTimeout(() => {
-        makeStars(22);
+        makeStars(23);
         starContainer.classList.add('show');
+        setTimeout(() => starHint.classList.add('show'), 1200);
       }, 1500);
     }, fadeTime);
     return;
@@ -488,7 +535,8 @@ btn.addEventListener('click', () => {
   const interval = setInterval(() => {
     if (i >= points.length) {
       clearInterval(interval);
-      messageEl.textContent = "I love you Kika";
+      container.classList.add('alive');
+      messageEl.textContent = "I'm so sorry, Kika";
       requestAnimationFrame(() => {
         messageEl.classList.add('show');
       });
@@ -501,7 +549,7 @@ btn.addEventListener('click', () => {
     const p = points[i];
     const word = document.createElement('div');
     word.className = 'word';
-    word.textContent = "I love you Kika";
+    word.textContent = "I miss you Kika";
     word.style.left = (cx + p.x * scale) + 'px';
     word.style.top = (cy - p.y * scale) + 'px';
     container.appendChild(word);
