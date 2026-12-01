@@ -511,44 +511,55 @@
 const chapters = [
   {
     label: "chapter 1",
-    title: "Four months",
+    title: "Three years",
     lines: [
-      "Four months of reaching for my phone to text you... and remembering I couldn't.",
-      "I wrote you so many messages I never sent.",
-      "I looked at our photos at 3am more times than I can count.",
-      "The silence was the <mark>loudest thing I've ever heard</mark>."
+      "Kika, we had three years together.",
+      "I know you think we just ended, simply like that...",
+      "and that I didn't care about any of it.",
+      "That's not true. Those three years were <mark>everything to me</mark>."
     ]
   },
   {
     label: "chapter 2",
-    title: "I'm sorry, Habibti",
+    title: "What you didn't see",
     lines: [
-      "I'm sorry for every tear I caused you.",
-      "I'm sorry for the words I said that I can't take back.",
-      "For the times I wasn't there when you needed me.",
-      "For ever making you feel you weren't enough.",
-      "You were always <mark>more than enough</mark>."
+      "When you were gone, I kept myself busy with too many things.",
+      "It looked like I forgot you. I didn't.",
+      "I was running from being alone... because every quiet moment brought you back.",
+      "I wasn't forgetting you. <mark>I was trying not to break</mark>.",
+      "I missed you every single day."
     ]
   },
   {
     label: "chapter 3",
-    title: "What I finally understood",
+    title: "I'm sorry",
     lines: [
-      "I'm not asking you to forget what happened.",
-      "I just want you to know... <mark>I see it now</mark>.",
-      "I've been working on myself every single day since.",
-      "Not just to win you back...",
-      "but because you always deserved better from me."
+      "I never really said it. So let me say it now: <mark>I'm sorry</mark>.",
+      "I'm sorry for every time I left you.",
+      "I'm sorry for every time I hurt you, and every tear it caused.",
+      "I never meant to hurt you. Not once.",
+      "All I ever wanted was for you to be happy."
     ]
   },
   {
     label: "chapter 4",
-    title: "Then you came back",
+    title: "Why I got angry",
     lines: [
-      "Then your name lit up my phone again.",
-      "And my heart <mark>remembered how to beat</mark>.",
-      "Darling... kitten... princess... my shelter... my soul.",
-      "You never left this heart. Not for one day."
+      "When you did something wrong, I got angry...",
+      "not because I loved you less, but because I wanted you to be better.",
+      "I told you so many times: loving you doesn't mean letting you do anything.",
+      "Because I don't only want you in this short, temporary life.",
+      "<mark>I want you with me in Jannah</mark>, forever."
+    ]
+  },
+  {
+    label: "chapter 5",
+    title: "You're still my partner",
+    lines: [
+      "Please never think I stopped seeing you as my partner.",
+      "Even now, I catch myself imagining us...",
+      "engaged... married... building a home together.",
+      "You never left this heart. <mark>Not for one day</mark>."
     ]
   }
 ];
@@ -578,7 +589,7 @@ const growTogether = [
   "Habibti, I'm changing for you... and I need you to grow with me too.",
   "Be better, for me and for yourself, and I'll be right next to you, helping you every step.",
   "Stay away from the things that hurt you, and hurt us.",
-  "Wear your hijab when you go out. For Allah first, and because it means the world to me.",
+  "Wear your hijab when you go out. For Allah first, and because I want us together in Jannah.",
   "Work on yourself. Focus on making your life better: your future, your dreams, your peace.",
   "Because <mark>I'm coming to you</mark>... if you answer this next question."
 ];
@@ -608,7 +619,7 @@ chapters.forEach(c => html.push(`
 
 html.push(`
   <div class="step" data-kind="promises">
-    <span class="chapter">chapter 5</span>
+    <span class="chapter">chapter 6</span>
     <div class="title">What I promise you</div>
     ${UNDERLINE}
     <ul class="promises">${promises.map(p => `<li>${p}</li>`).join('')}</ul>
@@ -617,7 +628,7 @@ html.push(`
 
 html.push(`
   <div class="step" data-kind="photos">
-    <span class="chapter">chapter 6</span>
+    <span class="chapter">chapter 7</span>
     <div class="title">Us</div>
     ${UNDERLINE}
     <div class="polaroid" id="polaroid">
@@ -646,7 +657,7 @@ html.push(`
 
 html.push(`
   <div class="step" data-kind="lines">
-    <span class="chapter">chapter 7</span>
+    <span class="chapter">chapter 8</span>
     <div class="title">And I need you too</div>
     ${UNDERLINE}
     <div class="lines">${growTogether.map(l => `<p>${l}</p>`).join('')}</div>
